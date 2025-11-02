@@ -1,5 +1,5 @@
 """
-Minimal HILBERT implementation - core algorithm only
+Minimal HILBERT implementation - Interactive mode with examples
 """
 import subprocess
 from pathlib import Path
@@ -11,6 +11,43 @@ from typing import List, Optional
 class Goal:
     statement: str
     depth: int = 0
+
+
+@dataclass
+class ProofNode:
+    """Represents a node in the proof tree"""
+    goal: str
+    proof: Optional[str] = None
+    subgoals: List['ProofNode'] = None
+    informal: Optional[str] = None
+    depth: int = 0
+    
+    def __post_init__(self):
+        if self.subgoals is None:
+            self.subgoals = []
+    
+    def to_string(self, indent: int = 0) -> str:
+        """Convert proof tree to readable string"""
+        lines = []
+        prefix = "  " * indent
+        
+        # Show goal
+        lines.append(f"{prefix}Goal: {self.goal}")
+        
+        # Show informal reasoning if available
+        if self.informal:
+            lines.append(f"{prefix}  Informal: {self.informal[:100]}...")
+        
+        # Show proof or subgoals
+        if self.proof:
+            lines.append(f"{prefix}  Proof: {self.proof}")
+        elif self.subgoals:
+            lines.append(f"{prefix}  Decomposed into {len(self.subgoals)} subgoals:")
+            for i, sg in enumerate(self.subgoals, 1):
+                lines.append(f"{prefix}  --- Subgoal {i} ---")
+                lines.append(sg.to_string(indent + 2))
+        
+        return "\n".join(lines)
 
 
 class LeanVerifier:
@@ -45,11 +82,11 @@ theorem auto_theorem : {theorem} := by
         try:
             print("⏳ Running Lean verification (may take up to 60 seconds)...")
             result = subprocess.run(
-                ["lake", "env", "lean", "Temp.lean"],
+                ["lake", "env", "lean", "Temp.lean"],  # Use relative path
                 cwd=self.project_path,
                 capture_output=True,
                 text=True,
-                timeout=60  # Increased to 60 seconds
+                timeout=60
             )
             
             if result.returncode == 0:
@@ -130,21 +167,21 @@ Your response should be valid Lean 4 tactics only."""
         
         return self._interactive_prompt("PROOF GENERATION", prompt)
     
-    def _interactive_prompt(self, label: str, prompt: str) -> str:
-        """Display prompt and get user input"""
+    def _interactive_prompt(self, title: str, prompt: str) -> str:
+        """Display prompt and get user's LLM response"""
         print("\n" + "="*70)
-        print(f"📋 {label}")
+        print(f"📋  {title}")
         print("="*70)
         print(prompt)
         print("="*70)
         print("\n👆 Copy the above prompt to your LLM")
-        print("👇 Paste the LLM response below (press Enter twice when done):\n")
+        print("👇 Paste the response below (Enter twice when done):\n")
         
         lines = []
         empty_count = 0
         while True:
             line = input()
-            if not line.strip():
+            if line == "":
                 empty_count += 1
                 if empty_count >= 2:
                     break
@@ -162,134 +199,239 @@ Your response should be valid Lean 4 tactics only."""
         for line in response.split('\n'):
             line = line.strip()
             if line.startswith('SUBGOAL'):
-                # Extract after the colon
-                if ':' in line:
-                    subgoal = line.split(':', 1)[1].strip()
-                    subgoals.append(subgoal)
+                parts = line.split(':', 1)
+                if len(parts) == 2:
+                    subgoals.append(parts[1].strip())
         return subgoals
 
 
 class Hilbert:
-    """Main HILBERT prover"""
+    """Recursive theorem prover"""
     def __init__(self, max_depth: int = 3):
         self.verifier = LeanVerifier()
         self.llm = LLM()
         self.max_depth = max_depth
     
-    def prove(self, theorem: str) -> Optional[str]:
-        """
-        Main entry point. Returns proof if successful, None otherwise.
+    def prove(self, goal_str: str, depth: int = 0) -> Optional[ProofNode]:
+        """Recursively prove a goal, returning proof tree"""
+        print(f"\n{'='*70}")
+        print(f"[Depth {depth}] Proving: {goal_str}")
+        print(f"{'='*70}")
         
-        Algorithm:
-        1. Try prover directly (shallow solve)
-        2. Try with informal guidance (deep solve)  
-        3. Recursively decompose into subgoals
-        """
-        goal = Goal(theorem, depth=0)
-        return self._recursive_prove(goal)
-    
-    def _recursive_prove(self, goal: Goal) -> Optional[str]:
-        print(f"{'  ' * goal.depth}[Depth {goal.depth}] {goal.statement[:60]}")
-        
-        # Check depth limit
-        if goal.depth >= self.max_depth:
-            print(f"{'  ' * goal.depth}✗ Max depth")
+        if depth > self.max_depth:
+            print(f"✗ Max depth {self.max_depth} reached")
             return None
         
-        # Strategy 1: Try prover directly
-        proof = self.llm.generate_proof(goal.statement)
-        print(f"{'  ' * goal.depth}Trying proof: {proof[:50]}")
-        if self._verify(goal.statement, proof):
-            print(f"{'  ' * goal.depth}✓ Direct proof works")
-            return proof
+        goal = Goal(goal_str, depth)
+        node = ProofNode(goal=goal_str, depth=depth)
         
-        # Strategy 2: Try with informal guidance
+        # Try 1: Direct proof (shallow solve)
+        print("\n🔹 Attempting direct proof...")
+        direct = self.llm.generate_proof(goal.statement)
+        success, error = self.verifier.verify(goal.statement, direct)
+        
+        if success:
+            print("✓ Direct proof works")
+            node.proof = direct
+            return node
+        
+        print("✗ Direct proof failed, trying with informal guidance...")
+        
+        # Try 2: With informal reasoning (deep solve)
+        print("\n🔹 Generating informal proof...")
         informal = self.llm.informal_proof(goal.statement)
-        proof = self.llm.generate_proof(goal.statement, informal)
-        print(f"{'  ' * goal.depth}Trying guided proof: {proof[:50]}")
-        if self._verify(goal.statement, proof):
-            print(f"{'  ' * goal.depth}✓ Guided proof works")
-            return proof
+        node.informal = informal
         
-        # Strategy 3: Recursive decomposition
-        print(f"{'  ' * goal.depth}→ Decomposing...")
-        subgoals = self.llm.decompose(goal.statement, informal)
+        print(f"\n📝 Informal proof:\n{informal}\n")
         
-        if not subgoals:
-            print(f"{'  ' * goal.depth}✗ Cannot decompose")
+        guided = self.llm.generate_proof(goal.statement, informal)
+        success, error = self.verifier.verify(goal.statement, guided)
+        
+        if success:
+            print("✓ Guided proof works")
+            node.proof = guided
+            return node
+        
+        print("✗ Guided proof failed, decomposing into subgoals...")
+        
+        # Try 3: Decompose and recurse
+        print("\n🔹 Decomposing goal...")
+        subgoal_stmts = self.llm.decompose(goal.statement, informal)
+        
+        if not subgoal_stmts:
+            print("✗ No subgoals generated")
             return None
         
-        # Prevent infinite loops - check if subgoals are same as original
-        if len(subgoals) == 1 and subgoals[0].strip() == goal.statement.strip():
-            print(f"{'  ' * goal.depth}✗ Decomposition returned same goal")
-            return None
+        print(f"\n✓ Generated {len(subgoal_stmts)} subgoals:")
+        for i, sg in enumerate(subgoal_stmts, 1):
+            print(f"  {i}. {sg}")
         
         # Prove each subgoal recursively
-        subproofs = []
-        for i, sg in enumerate(subgoals):
-            sg_goal = Goal(sg, depth=goal.depth + 1)
-            sg_proof = self._recursive_prove(sg_goal)
-            if sg_proof is None:
-                print(f"{'  ' * goal.depth}✗ Subgoal {i+1} failed")
+        subgoal_nodes = []
+        for i, sg in enumerate(subgoal_stmts, 1):
+            print(f"\n{'─'*70}")
+            print(f"Proving subgoal {i}/{len(subgoal_stmts)}")
+            print(f"{'─'*70}")
+            
+            sub_node = self.prove(sg, depth + 1)
+            if sub_node is None:
+                print(f"✗ Failed to prove subgoal {i}")
                 return None
-            subproofs.append(sg_proof)
+            subgoal_nodes.append(sub_node)
         
-        # Combine subgoal proofs
-        combined = self._combine_proofs(subgoals, subproofs)
-        if self._verify(goal.statement, combined):
-            print(f"{'  ' * goal.depth}✓ Combined proof works")
-            return combined
+        # Try to combine subgoal proofs
+        print(f"\n🔹 All subgoals proven, combining...")
+        node.subgoals = subgoal_nodes
         
-        print(f"{'  ' * goal.depth}✗ Failed")
+        # Ask LLM to combine the proofs
+        combined = self._combine_proofs(goal.statement, subgoal_nodes)
+        success, error = self.verifier.verify(goal.statement, combined)
+        
+        if success:
+            print("✓ Combined proof works")
+            node.proof = combined
+            return node
+        
+        print("✗ Failed to combine subgoal proofs")
         return None
     
-    def _verify(self, theorem: str, proof: str) -> bool:
-        """Helper to verify proof"""
-        success, error = self.verifier.verify(theorem, proof)
-        if not success and error:
-            print(f"    ⚠️  Verification failed: {error[:200]}")
-        return success
-    
-    def _combine_proofs(self, subgoals: List[str], proofs: List[str]) -> str:
-        """Combine subgoal proofs into complete proof"""
-        # Build proof with 'have' statements
-        combined = []
-        for i, (sg, pf) in enumerate(zip(subgoals, proofs)):
-            combined.append(f"have h{i} : {sg} := by {pf}")
-        combined.append("sorry")  # TODO: combine h0, h1, ... to prove main goal
-        return "\n  ".join(combined)
+    def _combine_proofs(self, main_goal: str, subgoals: List[ProofNode]) -> str:
+        """Combine subgoal proofs into main proof"""
+        sg_info = "\n".join([
+            f"SUBGOAL {i}: {sg.goal}\nPROOF: {sg.proof}"
+            for i, sg in enumerate(subgoals, 1)
+        ])
+        
+        prompt = f"""Combine these subgoal proofs into a proof of the main goal.
+
+MAIN GOAL: {main_goal}
+
+SUBGOAL PROOFS:
+{sg_info}
+
+Provide ONLY the Lean 4 tactics to prove the main goal, using the subgoal proofs."""
+        
+        return self.llm._interactive_prompt("COMBINE PROOFS", prompt)
+
+
+# Example theorems with descriptions
+EXAMPLES = {
+    "1": {
+        "name": "Addition with zero",
+        "theorem": "∀ n : ℕ, n + 0 = n",
+        "difficulty": "Easy",
+        "description": "Every natural number plus zero equals itself"
+    },
+    "2": {
+        "name": "Commutativity of addition",
+        "theorem": "∀ n m : ℕ, n + m = m + n",
+        "difficulty": "Medium",
+        "description": "Addition is commutative for natural numbers"
+    },
+    "3": {
+        "name": "Associativity of addition",
+        "theorem": "∀ a b c : ℕ, (a + b) + c = a + (b + c)",
+        "difficulty": "Medium",
+        "description": "Addition is associative for natural numbers"
+    },
+    "4": {
+        "name": "Multiplication with zero",
+        "theorem": "∀ n : ℕ, n * 0 = 0",
+        "difficulty": "Easy",
+        "description": "Any number multiplied by zero equals zero"
+    },
+    "5": {
+        "name": "Distributivity",
+        "theorem": "∀ a b c : ℕ, a * (b + c) = a * b + a * c",
+        "difficulty": "Hard",
+        "description": "Multiplication distributes over addition"
+    },
+    "6": {
+        "name": "Double negation",
+        "theorem": "∀ p : Prop, ¬¬p → p",
+        "difficulty": "Hard",
+        "description": "Double negation elimination (requires classical logic)"
+    },
+    "7": {
+        "name": "Successor addition",
+        "theorem": "∀ n m : ℕ, n + Nat.succ m = Nat.succ (n + m)",
+        "difficulty": "Medium",
+        "description": "Adding a successor shifts the successor outside"
+    }
+}
+
+
+def display_examples():
+    """Display available examples"""
+    print("\n" + "="*70)
+    print("📚  AVAILABLE THEOREMS")
+    print("="*70)
+    for key, ex in EXAMPLES.items():
+        print(f"\n[{key}] {ex['name']} ({ex['difficulty']})")
+        print(f"    {ex['description']}")
+        print(f"    Theorem: {ex['theorem']}")
+    print("\n[0] Enter custom theorem")
+    print("="*70)
 
 
 def main():
-    """Test the prover"""
-    print(f"Current directory: {Path.cwd()}")
-    print(f"Looking for lean_project at: {Path.cwd() / 'lean_project'}")
+    """Main interactive loop"""
+    prover = Hilbert(max_depth=3)
     
-    # Check if lean_project exists
-    if not (Path.cwd() / 'lean_project').exists():
-        print("\n⚠️  ERROR: lean_project directory not found!")
-        print("Please run this script from the hilbert/ directory where lean_project exists.")
-        print("Or update the path in the Hilbert() initialization.\n")
-        return
-    
-    prover = Hilbert(max_depth=2)
-    
-    # Simple test cases
-    problems = [
-        "∀ n : ℕ, n + 0 = n",
-        "∀ n m : ℕ, n + m = m + n",
-    ]
-    
-    for problem in problems:
-        print(f"\n{'='*60}")
-        print(f"Problem: {problem}")
-        print('='*60)
+    while True:
+        display_examples()
+        choice = input("\nSelect a theorem (or 'q' to quit): ").strip()
         
-        proof = prover.prove(problem)
-        if proof:
-            print(f"\n✓ SUCCESS\nProof:\n{proof}")
+        if choice.lower() == 'q':
+            print("\n👋 Goodbye!")
+            break
+        
+        if choice == '0':
+            theorem = input("\nEnter your theorem: ").strip()
+            if not theorem:
+                print("No theorem entered.")
+                continue
+        elif choice in EXAMPLES:
+            theorem = EXAMPLES[choice]["theorem"]
+            print(f"\n✓ Selected: {EXAMPLES[choice]['name']}")
         else:
-            print("\n✗ FAILED")
+            print("Invalid choice. Please try again.")
+            continue
+        
+        print(f"\n🎯 Problem: {theorem}")
+        
+        # Attempt to prove
+        result = prover.prove(theorem)
+        
+        # Display final result
+        print("\n" + "="*70)
+        print("📊  FINAL RESULT")
+        print("="*70)
+        
+        if result and result.proof:
+            print("✅ PROOF SUCCESSFUL!\n")
+            print("="*70)
+            print("🌳  COMPLETE PROOF TREE")
+            print("="*70)
+            print(result.to_string())
+            print("\n" + "="*70)
+            print("📝  FINAL LEAN PROOF")
+            print("="*70)
+            print(f"theorem example : {theorem} := by")
+            print(f"  {result.proof}")
+        else:
+            print("❌ PROOF FAILED")
+            if result:
+                print("\nPartial proof tree:")
+                print(result.to_string())
+        
+        print("\n" + "="*70)
+        
+        # Ask if user wants to continue
+        continue_choice = input("\nProve another theorem? (y/n): ").strip().lower()
+        if continue_choice != 'y':
+            print("\n👋 Goodbye!")
+            break
 
 
 if __name__ == "__main__":
