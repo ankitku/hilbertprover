@@ -1,0 +1,14 @@
+name = "hilbert"
+version = "0.1.0"
+defaultTargets = ["hilbert"]
+
+[[lean_lib]]
+name = "Hilbert"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+
+[[lean_exe]]
+name = "hilbert"
+root = "Main"
