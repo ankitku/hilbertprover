@@ -1,0 +1,414 @@
+➜  hilbert git:(master) ✗ python3 hilbert.py
+
+======================================================================
+📚  AVAILABLE THEOREMS
+======================================================================
+
+[1] Addition with zero (Easy)
+    Every natural number plus zero equals itself
+    Theorem: ∀ n : ℕ, n + 0 = n
+
+[2] Commutativity of addition (Medium)
+    Addition is commutative for natural numbers
+    Theorem: ∀ n m : ℕ, n + m = m + n
+
+[3] Associativity of addition (Medium)
+    Addition is associative for natural numbers
+    Theorem: ∀ a b c : ℕ, (a + b) + c = a + (b + c)
+
+[4] Multiplication with zero (Easy)
+    Any number multiplied by zero equals zero
+    Theorem: ∀ n : ℕ, n * 0 = 0
+
+[5] Distributivity (Hard)
+    Multiplication distributes over addition
+    Theorem: ∀ a b c : ℕ, a * (b + c) = a * b + a * c
+
+[6] Double negation (Hard)
+    Double negation elimination (requires classical logic)
+    Theorem: ∀ p : Prop, ¬¬p → p
+
+[7] Successor addition (Medium)
+    Adding a successor shifts the successor outside
+    Theorem: ∀ n m : ℕ, n + Nat.succ m = Nat.succ (n + m)
+
+[8] Distributive property (miniF2F: mathd_algebra_182) (Easy)
+    Expand 7(3y+2) and show it equals 21y+14
+    Theorem: ∀ y : ℂ, 7 * (3 * y + 2) = 21 * y + 14
+
+[9] Complex number subtraction (miniF2F: mathd_algebra_48) (Easy)
+    Subtract two complex numbers
+    Theorem: ∀ q e : ℂ, q = 9 - 4 * Complex.I → e = -3 - 4 * Complex.I → q - e = 12
+
+[10] Quadratic equation (miniF2F: mathd_numbertheory_48) (Medium)
+    Solve 3b²+2b+1=57 for natural number b
+    Theorem: ∀ b : ℕ, 0 < b → 3 * b ^ 2 + 2 * b + 1 = 57 → b = 4
+
+[11] Square mod 4 (miniF2F: numbertheory_sqmod4in01d) (Medium)
+    Any integer squared mod 4 is either 0 or 1
+    Theorem: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+
+[12] Induction sum (miniF2F: induction_sum2kp1npqsqm1) (Hard)
+    Sum of 2k+3 from k=0 to n-1 equals (n+1)²-1
+    Theorem: ∀ n : ℕ, (∑ k in Finset.range n, (2 * k + 3)) = (n + 1) ^ 2 - 1
+
+[0] Enter custom theorem
+======================================================================
+
+Select a theorem (or 'q' to quit): 11
+
+✓ Selected: Square mod 4 (miniF2F: numbertheory_sqmod4in01d)
+
+🎯 Problem: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+
+======================================================================
+[Depth 0] Proving: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+======================================================================
+
+🔹 Attempting direct proof...
+
+======================================================================
+📋  PROOF GENERATION
+======================================================================
+You are a Lean 4 theorem prover. Generate tactics to prove this goal.
+
+GOAL: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+
+Provide ONLY the Lean 4 tactics (what goes after 'by'), NOT the full theorem statement.
+Common tactics: rfl, ring, simp, intro, apply, exact, omega, norm_num
+
+Your response should be valid Lean 4 tactics only.
+======================================================================
+
+👆 Copy the above prompt to your LLM
+👇 Paste the response below (Enter twice when done):
+
+intro k
+ring_nf
+simp
+
+
+
+✓ Got response (20 chars)
+
+
+🔍 Verifying Lean code:
+────────────────────────────────────────────────────────────
+import Mathlib
+
+theorem auto_theorem : ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1 := by
+  intro k
+  ring_nf
+  simp
+
+────────────────────────────────────────────────────────────
+
+⏳ Running Lean verification (may take up to 60 seconds)...
+✗ Lean verification FAILED
+
+STDOUT:
+Temp.lean:3:65: error: unsolved goals
+k : ℤ
+⊢ 4 ∣ k ^ 2 ∨ k ^ 2 % 4 = 1
+
+
+✗ Direct proof failed, trying with informal guidance...
+
+🔹 Generating informal proof...
+
+======================================================================
+📋  INFORMAL PROOF
+======================================================================
+You are a mathematical reasoning expert. Provide a clear, step-by-step informal proof strategy.
+
+GOAL: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+
+Provide an informal proof strategy in 2-4 sentences. Focus on the key steps and reasoning.
+======================================================================
+
+👆 Copy the above prompt to your LLM
+👇 Paste the response below (Enter twice when done):
+
+Expand (2k+1)² using the binomial formula to get 4k² + 4k + 1. Factor this as 4(k² + k) + 1, which is clearly of the form 4m + 1 for some integer m = k² + k. Since 4m is divisible by 4, the entire expression leaves remainder 1 when divided by 4, so (2k+1)² % 4 = 1.
+
+
+
+✓ Got response (265 chars)
+
+
+📝 Informal proof:
+Expand (2k+1)² using the binomial formula to get 4k² + 4k + 1. Factor this as 4(k² + k) + 1, which is clearly of the form 4m + 1 for some integer m = k² + k. Since 4m is divisible by 4, the entire expression leaves remainder 1 when divided by 4, so (2k+1)² % 4 = 1.
+
+
+======================================================================
+📋  PROOF GENERATION
+======================================================================
+You are a Lean 4 theorem prover. Generate tactics to prove this goal.
+
+GOAL: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+INFORMAL HINT: Expand (2k+1)² using the binomial formula to get 4k² + 4k + 1. Factor this as 4(k² + k) + 1, which is clearly of the form 4m + 1 for some integer m = k² + k. Since 4m is divisible by 4, the entire expression leaves remainder 1 when divided by 4, so (2k+1)² % 4 = 1.
+
+Provide ONLY the Lean 4 tactics (what goes after 'by'), NOT the full theorem statement.
+Common tactics: rfl, ring, simp, intro, apply, exact, omega, norm_num
+
+Your response should be valid Lean 4 tactics only.
+======================================================================
+
+👆 Copy the above prompt to your LLM
+👇 Paste the response below (Enter twice when done):
+
+intro k
+show (2 * k + 1) ^ 2 % 4 = 1
+rw [show (2 * k + 1) ^ 2 = 4 * k ^ 2 + 4 * k + 1 by ring]
+rw [Int.add_mul_emod_self_left, Int.add_mul_emod_self_left]
+norm_num
+
+
+
+✓ Got response (163 chars)
+
+
+🔍 Verifying Lean code:
+────────────────────────────────────────────────────────────
+import Mathlib
+
+theorem auto_theorem : ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1 := by
+  intro k
+  show (2 * k + 1) ^ 2 % 4 = 1
+  rw [show (2 * k + 1) ^ 2 = 4 * k ^ 2 + 4 * k + 1 by ring]
+  rw [Int.add_mul_emod_self_left, Int.add_mul_emod_self_left]
+  norm_num
+
+────────────────────────────────────────────────────────────
+
+⏳ Running Lean verification (may take up to 60 seconds)...
+✗ Lean verification FAILED
+
+STDOUT:
+Temp.lean:5:2: error: 'show' tactic failed, pattern
+  (2 * k + 1) ^ 2 % 4 = 1
+is not definitionally equal to target
+  k ^ 2 % 4 = 0 ∨ k ^ 2 % 4 = 1
+
+
+✗ Guided proof failed, decomposing into subgoals...
+
+🔹 Decomposing goal...
+
+======================================================================
+📋  DECOMPOSITION
+======================================================================
+You are decomposing a proof goal into smaller subgoals.
+
+MAIN GOAL: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+
+INFORMAL STRATEGY: Expand (2k+1)² using the binomial formula to get 4k² + 4k + 1. Factor this as 4(k² + k) + 1, which is clearly of the form 4m + 1 for some integer m = k² + k. Since 4m is divisible by 4, the entire expression leaves remainder 1 when divided by 4, so (2k+1)² % 4 = 1.
+
+Break this into 2-4 concrete subgoals. Each should be:
+- More specific than the main goal
+- Independently provable
+- Together sufficient to prove the main goal
+
+Format your response EXACTLY as:
+SUBGOAL 1: <statement>
+SUBGOAL 2: <statement>
+...
+
+Use proper Lean 4 syntax for statements (e.g., ∀ n : ℕ, ...)
+======================================================================
+
+👆 Copy the above prompt to your LLM
+👇 Paste the response below (Enter twice when done):
+
+SUBGOAL 1: ∀ k : ℤ, (2 * k) ^ 2 % 4 = 0
+SUBGOAL 2: ∀ k : ℤ, (2 * k + 1) ^ 2 % 4 = 1
+
+
+
+✓ Got response (83 chars)
+
+
+✓ Generated 2 subgoals:
+  1. ∀ k : ℤ, (2 * k) ^ 2 % 4 = 0
+  2. ∀ k : ℤ, (2 * k + 1) ^ 2 % 4 = 1
+
+──────────────────────────────────────────────────────────────────────
+Proving subgoal 1/2
+──────────────────────────────────────────────────────────────────────
+
+======================================================================
+[Depth 1] Proving: ∀ k : ℤ, (2 * k) ^ 2 % 4 = 0
+======================================================================
+
+🔹 Attempting direct proof...
+
+======================================================================
+📋  PROOF GENERATION
+======================================================================
+You are a Lean 4 theorem prover. Generate tactics to prove this goal.
+
+GOAL: ∀ k : ℤ, (2 * k) ^ 2 % 4 = 0
+
+Provide ONLY the Lean 4 tactics (what goes after 'by'), NOT the full theorem statement.
+Common tactics: rfl, ring, simp, intro, apply, exact, omega, norm_num
+
+Your response should be valid Lean 4 tactics only.
+======================================================================
+
+👆 Copy the above prompt to your LLM
+👇 Paste the response below (Enter twice when done):
+
+intro k
+calc (2 * k) ^ 2 % 4 = (4 * k ^ 2) % 4 := by ring_nf
+  _ = 0 := by simp
+
+
+
+✓ Got response (79 chars)
+
+
+🔍 Verifying Lean code:
+────────────────────────────────────────────────────────────
+import Mathlib
+
+theorem auto_theorem : ∀ k : ℤ, (2 * k) ^ 2 % 4 = 0 := by
+  intro k
+  calc (2 * k) ^ 2 % 4 = (4 * k ^ 2) % 4 := by ring_nf
+    _ = 0 := by simp
+
+────────────────────────────────────────────────────────────
+
+⏳ Running Lean verification (may take up to 60 seconds)...
+✓ Lean verification SUCCESS
+
+✓ Direct proof works
+
+──────────────────────────────────────────────────────────────────────
+Proving subgoal 2/2
+──────────────────────────────────────────────────────────────────────
+
+======================================================================
+[Depth 1] Proving: ∀ k : ℤ, (2 * k + 1) ^ 2 % 4 = 1
+======================================================================
+
+🔹 Attempting direct proof...
+
+======================================================================
+📋  PROOF GENERATION
+======================================================================
+You are a Lean 4 theorem prover. Generate tactics to prove this goal.
+
+GOAL: ∀ k : ℤ, (2 * k + 1) ^ 2 % 4 = 1
+
+Provide ONLY the Lean 4 tactics (what goes after 'by'), NOT the full theorem statement.
+Common tactics: rfl, ring, simp, intro, apply, exact, omega, norm_num
+
+Your response should be valid Lean 4 tactics only.
+======================================================================
+
+👆 Copy the above prompt to your LLM
+👇 Paste the response below (Enter twice when done):
+
+intro k
+conv_lhs => arg 1; ring_nf
+norm_num [Int.add_mul_emod_self]
+
+
+
+✓ Got response (67 chars)
+
+
+🔍 Verifying Lean code:
+────────────────────────────────────────────────────────────
+import Mathlib
+
+theorem auto_theorem : ∀ k : ℤ, (2 * k + 1) ^ 2 % 4 = 1 := by
+  intro k
+  conv_lhs => arg 1; ring_nf
+  norm_num [Int.add_mul_emod_self]
+
+────────────────────────────────────────────────────────────
+
+⏳ Running Lean verification (may take up to 60 seconds)...
+✓ Lean verification SUCCESS
+
+✓ Direct proof works
+
+🔹 All subgoals proven, combining...
+
+======================================================================
+📋  COMBINE PROOFS
+======================================================================
+Combine these subgoal proofs into a proof of the main goal.
+
+MAIN GOAL: ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1
+
+SUBGOAL PROOFS:
+SUBGOAL 1: ∀ k : ℤ, (2 * k) ^ 2 % 4 = 0
+PROOF: intro k
+calc (2 * k) ^ 2 % 4 = (4 * k ^ 2) % 4 := by ring_nf
+  _ = 0 := by simp
+SUBGOAL 2: ∀ k : ℤ, (2 * k + 1) ^ 2 % 4 = 1
+PROOF: intro k
+conv_lhs => arg 1; ring_nf
+norm_num [Int.add_mul_emod_self]
+
+Provide ONLY the Lean 4 tactics to prove the main goal, using the subgoal proofs.
+======================================================================
+
+👆 Copy the above prompt to your LLM
+👇 Paste the response below (Enter twice when done):
+
+intro a
+obtain ⟨k, rfl⟩ | ⟨k, rfl⟩ := Int.even_or_odd a
+· left
+  calc (2 * k) ^ 2 % 4 = (4 * k ^ 2) % 4 := by ring_nf
+    _ = 0 := by simp
+· right
+  conv_lhs => arg 1; ring_nf
+  norm_num [Int.add_mul_emod_self]
+
+
+
+✓ Got response (210 chars)
+
+
+🔍 Verifying Lean code:
+────────────────────────────────────────────────────────────
+import Mathlib
+
+theorem auto_theorem : ∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1 := by
+  intro a
+  obtain ⟨k, rfl⟩ | ⟨k, rfl⟩ := Int.even_or_odd a
+  · left
+    calc (2 * k) ^ 2 % 4 = (4 * k ^ 2) % 4 := by ring_nf
+      _ = 0 := by simp
+  · right
+    conv_lhs => arg 1; ring_nf
+    norm_num [Int.add_mul_emod_self]
+
+────────────────────────────────────────────────────────────
+
+⏳ Running Lean verification (may take up to 60 seconds)...
+✗ Lean verification FAILED
+
+STDOUT:
+Temp.lean:7:9: error: invalid 'calc' step, left-hand side is
+  (2 * k) ^ 2 % 4 : Int
+but is expected to be
+  (k + k) ^ 2 % 4 : Int
+Temp.lean:11:14: warning: `Int.add_mul_emod_self` has been deprecated: Use `Int.add_mul_emod_self_right` instead
+
+
+✗ Failed to combine subgoal proofs
+
+======================================================================
+📊  FINAL RESULT
+======================================================================
+❌ PROOF FAILED
+
+======================================================================
+
+Prove another theorem? (y/n): n
+
+👋 Goodbye!

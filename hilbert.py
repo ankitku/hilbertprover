@@ -357,6 +357,41 @@ EXAMPLES = {
         "theorem": "∀ n m : ℕ, n + Nat.succ m = Nat.succ (n + m)",
         "difficulty": "Medium",
         "description": "Adding a successor shifts the successor outside"
+    },
+    "8": {
+        "name": "Distributive property (miniF2F: mathd_algebra_182)",
+        "theorem": "∀ y : ℂ, 7 * (3 * y + 2) = 21 * y + 14",
+        "difficulty": "Easy",
+        "description": "Expand 7(3y+2) and show it equals 21y+14",
+        "source": "miniF2F"
+    },
+    "9": {
+        "name": "Complex number subtraction (miniF2F: mathd_algebra_48)",
+        "theorem": "∀ q e : ℂ, q = 9 - 4 * Complex.I → e = -3 - 4 * Complex.I → q - e = 12",
+        "difficulty": "Easy",
+        "description": "Subtract two complex numbers",
+        "source": "miniF2F"
+    },
+    "10": {
+        "name": "Quadratic equation (miniF2F: mathd_numbertheory_48)",
+        "theorem": "∀ b : ℕ, 0 < b → 3 * b ^ 2 + 2 * b + 1 = 57 → b = 4",
+        "difficulty": "Medium",
+        "description": "Solve 3b²+2b+1=57 for natural number b",
+        "source": "miniF2F"
+    },
+    "11": {
+        "name": "Square mod 4 (miniF2F: numbertheory_sqmod4in01d)",
+        "theorem": "∀ a : ℤ, a ^ 2 % 4 = 0 ∨ a ^ 2 % 4 = 1",
+        "difficulty": "Medium",
+        "description": "Any integer squared mod 4 is either 0 or 1",
+        "source": "miniF2F"
+    },
+    "12": {
+        "name": "Induction sum (miniF2F: induction_sum2kp1npqsqm1)",
+        "theorem": "∀ n : ℕ, (∑ k in Finset.range n, (2 * k + 3)) = (n + 1) ^ 2 - 1",
+        "difficulty": "Hard",
+        "description": "Sum of 2k+3 from k=0 to n-1 equals (n+1)²-1",
+        "source": "miniF2F"
     }
 }
 
